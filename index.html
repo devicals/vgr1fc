@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLARIS_VGR Trajectory Plotter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="top-bar">
+        <div class="bar-group bar-brand">
+            <span class="brand-pin" aria-hidden="true"></span>
+            <h1 class="brand-title">SOLARIS VGR</h1>
+            <span class="brand-sub">Voyager 1 Field Chart</span>
+        </div>
+        <div class="bar-group bar-telemetry">
+            <span id="readout-zoom" class="telemetry-pill">Scale 1.00x</span>
+            <span id="readout-visited" class="telemetry-pill">Pins 0 of 7</span>
+        </div>
+        <nav class="bar-group bar-actions" id="bar-actions" aria-label="Map controls">
+            <button type="button" class="util-btn" id="btn-reset">Reset View</button>
+            <button type="button" class="util-btn" id="btn-close-all">Close All</button>
+            <button type="button" class="util-btn util-btn-accent" id="btn-sources">Sources</button>
+            <button type="button" class="util-btn" id="btn-help">Field Guide</button>
+            <button type="button" class="util-btn" id="btn-sound" aria-pressed="true">Sound: On</button>
+        </nav>
+    </header>
+
+    <main id="viewport" aria-label="Voyager 1 interactive pinboard map">
+        <div id="canvas-stage">
+            <div class="map-sheet">
+                <span class="map-pushpin pin-tl" aria-hidden="true"></span>
+                <span class="map-pushpin pin-tr" aria-hidden="true"></span>
+                <span class="map-pushpin pin-bl" aria-hidden="true"></span>
+                <span class="map-pushpin pin-br" aria-hidden="true"></span>
+
+                <div class="map-fold-v fold-v1" aria-hidden="true"></div>
+                <div class="map-fold-v fold-v2" aria-hidden="true"></div>
+                <div class="map-fold-h fold-h1" aria-hidden="true"></div>
+
+                <svg id="trajectory-svg" viewBox="0 0 1800 1100" width="1800" height="1100" role="img" aria-label="Voyager 1 heliocentric trajectory map">
+                    <defs>
+                        <pattern id="minor-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#e4dac2" stroke-width="0.9"></path>
+                        </pattern>
+                        <pattern id="major-grid" width="150" height="150" patternUnits="userSpaceOnUse">
+                            <rect width="150" height="150" fill="url(#minor-grid)"></rect>
+                            <path d="M 150 0 L 0 0 0 150" fill="none" stroke="#d1c3a5" stroke-width="1"></path>
+                        </pattern>
+                        <pattern id="ism-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                            <line x1="0" y1="0" x2="0" y2="14" stroke="#2563eb" stroke-width="1" stroke-opacity="0.14"></line>
+                        </pattern>
+                    </defs>
+
+                    <rect x="0" y="0" width="1800" height="1100" fill="url(#major-grid)"></rect>
+                    <rect x="18" y="18" width="1764" height="1064" fill="none" stroke="#3a2d1f" stroke-width="1.5"></rect>
+                    <rect x="34" y="34" width="1732" height="1032" fill="none" stroke="#6e5b43" stroke-width="0.9"></rect>
+
+                    <g id="map-grid-refs" class="svg-grid-ref">
+                        <text x="170" y="30">A</text>
+                        <text x="470" y="30">B</text>
+                        <text x="770" y="30">C</text>
+                        <text x="1070" y="30">D</text>
+                        <text x="1370" y="30">E</text>
+                        <text x="1650" y="30">F</text>
+                        <text x="170" y="1081">A</text>
+                        <text x="470" y="1081">B</text>
+                        <text x="770" y="1081">C</text>
+                        <text x="1070" y="1081">D</text>
+                        <text x="1370" y="1081">E</text>
+                        <text x="1650" y="1081">F</text>
+                        <text x="25" y="210">1</text>
+                        <text x="25" y="480">2</text>
+                        <text x="25" y="750">3</text>
+                        <text x="25" y="990">4</text>
+                        <text x="1773" y="210">1</text>
+                        <text x="1773" y="480">2</text>
+                        <text x="1773" y="750">3</text>
+                        <text x="1773" y="990">4</text>
+                    </g>
+
+                    <g id="compass-rose" transform="translate(106, 138)">
+                        <circle cx="0" cy="0" r="38" fill="#f7f0dc" fill-opacity="0.7" stroke="#5b4934" stroke-width="1"></circle>
+                        <circle cx="0" cy="0" r="30" fill="none" stroke="#8a7459" stroke-width="0.75" stroke-dasharray="2 3"></circle>
+                        <polygon points="0,-46 7,-7 0,-12 -7,-7" fill="#3a2d1f"></polygon>
+                        <polygon points="0,46 7,7 0,12 -7,7" fill="none" stroke="#3a2d1f" stroke-width="1"></polygon>
+                        <polygon points="46,0 7,7 12,0 7,-7" fill="none" stroke="#3a2d1f" stroke-width="1"></polygon>
+                        <polygon points="-46,0 -7,7 -12,0 -7,-7" fill="none" stroke="#3a2d1f" stroke-width="1"></polygon>
+                        <text x="0" y="-54" text-anchor="middle" class="svg-compass-label">+Z</text>
+                        <text x="0" y="66" text-anchor="middle" class="svg-compass-sub">ECLIPTIC N.</text>
+                    </g>
+
+                    <g id="coordinate-axes">
+                        <line x1="220" y1="34" x2="220" y2="1066" stroke="#b9a88a" stroke-width="1" stroke-dasharray="5 5"></line>
+                        <line x1="34" y1="620" x2="1766" y2="620" stroke="#b9a88a" stroke-width="1" stroke-dasharray="5 5"></line>
+                        <text x="234" y="64" class="svg-hand-note">Heliocentric North (+Z)</text>
+                        <text x="1750" y="608" text-anchor="end" class="svg-hand-note">Ecliptic Plane (0 deg)</text>
+                    </g>
+
+                    <g id="radial-shells">
+                        <circle cx="220" cy="620" r="75" fill="none" stroke="#a29175" stroke-width="1" stroke-dasharray="3 3"></circle>
+                        <circle cx="220" cy="620" r="210" fill="none" stroke="#a29175" stroke-width="1" stroke-dasharray="4 4"></circle>
+                        <circle cx="220" cy="620" r="370" fill="none" stroke="#a29175" stroke-width="1" stroke-dasharray="4 4"></circle>
+                        <circle cx="220" cy="620" r="560" fill="none" stroke="#b5a58a" stroke-width="1" stroke-dasharray="2 5"></circle>
+                        <circle cx="220" cy="620" r="740" fill="none" stroke="#b5a58a" stroke-width="1" stroke-dasharray="2 5"></circle>
+                        <circle cx="220" cy="620" r="900" fill="none" stroke="#2563eb" stroke-width="1" stroke-opacity="0.34" stroke-dasharray="6 4"></circle>
+                        <circle cx="220" cy="620" r="1125" fill="none" stroke="#b45309" stroke-width="1" stroke-opacity="0.42" stroke-dasharray="3 5"></circle>
+                        <circle cx="220" cy="620" r="1234" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="8 4"></circle>
+                        <circle cx="220" cy="620" r="1244" fill="none" stroke="#2563eb" stroke-width="16" stroke-opacity="0.06"></circle>
+                        <circle cx="220" cy="620" r="1482" fill="none" stroke="#3a2d1f" stroke-width="1.25" stroke-dasharray="10 4 2 4"></circle>
+
+                        <path d="M 1454 620 A 1234 1234 0 0 0 1120 -230 L 1766 34 L 1766 620 Z" fill="url(#ism-hatch)" opacity="0.55"></path>
+
+                        <text x="302" y="690" class="svg-ring-label">1.0 AU · Earth</text>
+                        <text x="415" y="728" class="svg-ring-label">5.2 AU · Jupiter</text>
+                        <text x="560" y="772" class="svg-ring-label">9.5 AU · Saturn</text>
+                        <text x="735" y="832" class="svg-ring-label">19.2 AU · Uranus</text>
+                        <text x="905" y="886" class="svg-ring-label">30.1 AU · Neptune</text>
+                        <text x="1055" y="936" class="svg-ring-label svg-ring-cobalt">40.5 AU · 1990 Portrait</text>
+                        <text x="1245" y="998" class="svg-ring-label svg-ring-amber">94 AU · Termination Shock</text>
+                        <text x="1370" y="1028" class="svg-ring-label svg-ring-cobalt">121.6 AU · Heliopause</text>
+                        <text x="1548" y="948" class="svg-ring-label svg-ring-dark">173.0 AU · 1 Light-Day</text>
+                        <text x="1576" y="458" text-anchor="middle" class="svg-ism-title">INTERSTELLAR</text>
+                        <text x="1576" y="488" text-anchor="middle" class="svg-ism-title">MEDIUM</text>
+                    </g>
+
+                    <g id="lookback-vector">
+                        <line x1="1095" y1="294" x2="220" y2="620" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5 5" stroke-opacity="0.72"></line>
+                        <polygon points="220,620 1010,310 1085,335" fill="#2563eb" fill-opacity="0.05"></polygon>
+                        <text x="556" y="446" transform="rotate(-20.4 556 446)" class="svg-vector-label">Feb 14, 1990 Look-Back Sightline (32° above ecliptic)</text>
+                    </g>
+
+                    <g id="sun-marker">
+                        <circle cx="220" cy="620" r="20" fill="none" stroke="#d97706" stroke-width="1.5"></circle>
+                        <circle cx="220" cy="620" r="11" fill="#d97706"></circle>
+                        <circle cx="220" cy="620" r="4" fill="#f7f0dc"></circle>
+                        <line x1="190" y1="620" x2="250" y2="620" stroke="#3a2d1f" stroke-width="1"></line>
+                        <line x1="220" y1="590" x2="220" y2="650" stroke="#3a2d1f" stroke-width="1"></line>
+                        <text x="156" y="668" class="svg-sun-label">The Sun (0 AU)</text>
+                    </g>
+
+                    <g id="trajectory-curves">
+                        <path id="voyager-path-underlay" d="M 295 620 Q 355 590 410 530 C 460 480 515 528 575 515 C 690 490 845 390 995 332 L 1095 294 C 1190 258 1285 226 1378 194 L 1612 112" fill="none" stroke="#f3ead3" stroke-width="7" stroke-linecap="round"></path>
+                        <path id="voyager-path" d="M 295 620 Q 355 590 410 530 C 460 480 515 528 575 515 C 690 490 845 390 995 332 L 1095 294 C 1190 258 1285 226 1378 194 L 1612 112" fill="none" stroke="#2c241b" stroke-width="2.4" stroke-dasharray="7 5"></path>
+                        <path id="voyager-progress-path" d="M 295 620 Q 355 590 410 530 C 460 480 515 528 575 515 C 690 490 845 390 995 332 L 1095 294 C 1190 258 1285 226 1378 194 L 1612 112" fill="none" stroke="#c2410c" stroke-width="3.5" stroke-linecap="round"></path>
+                        <path d="M 1612 112 L 1715 76" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="3 5"></path>
+                        <polygon points="1720,74 1707,74 1711,83" fill="#2563eb"></polygon>
+                        <text x="1720" y="60" text-anchor="end" class="svg-vector-label">Toward Ophiuchus (~17 km/s)</text>
+                    </g>
+
+                    <g id="probe-marker" transform="translate(295, 620)">
+                        <circle cx="0" cy="0" r="16" fill="none" stroke="#c2410c" stroke-width="1.6"></circle>
+                        <circle cx="0" cy="0" r="22" fill="none" stroke="#2563eb" stroke-width="1" stroke-dasharray="3 3"></circle>
+                        <line x1="-26" y1="0" x2="-10" y2="0" stroke="#2c241b" stroke-width="1.25"></line>
+                        <line x1="10" y1="0" x2="26" y2="0" stroke="#2c241b" stroke-width="1.25"></line>
+                        <line x1="0" y1="-26" x2="0" y2="-10" stroke="#2c241b" stroke-width="1.25"></line>
+                        <line x1="0" y1="10" x2="0" y2="26" stroke="#2c241b" stroke-width="1.25"></line>
+                        <polygon points="0,-6 6,0 0,6 -6,0" fill="#c2410c" stroke="#2c241b" stroke-width="1"></polygon>
+                        <g transform="translate(26, -24)">
+                            <rect x="0" y="0" width="188" height="46" fill="#fef5c8" stroke="#5b4934" stroke-width="1"></rect>
+                            <text x="10" y="19" class="svg-probe-title" id="probe-tag-line1">Voyager 1 · 1977.68</text>
+                            <text x="10" y="37" class="svg-probe-sub" id="probe-tag-line2">1.00 AU · 00h 00m</text>
+                        </g>
+                    </g>
+
+                    <g id="title-cartouche" transform="translate(56, 906)">
+                        <rect x="0" y="0" width="510" height="140" fill="#faf3df" stroke="#3a2d1f" stroke-width="1.3"></rect>
+                        <rect x="4" y="4" width="502" height="132" fill="none" stroke="#9e8b6d" stroke-width="0.75"></rect>
+                        <line x1="4" y1="38" x2="506" y2="38" stroke="#5b4934" stroke-width="1"></line>
+                        <line x1="312" y1="38" x2="312" y2="136" stroke="#5b4934" stroke-width="1"></line>
+                        <text x="16" y="27" class="svg-cartouche-head">Voyager 1 Heliocentric Escape Map</text>
+                        <text x="16" y="60" class="svg-cartouche-meta">Vehicle: Mariner Jupiter-Saturn A</text>
+                        <text x="16" y="80" class="svg-cartouche-meta">Launch: Sept 5, 1977 (12:56 UTC)</text>
+                        <text x="16" y="100" class="svg-cartouche-meta">Scale: Log-Radial Projection</text>
+                        <text x="16" y="120" class="svg-cartouche-meta">Archive: NASA &amp; JPL-Caltech</text>
+                        <text x="326" y="60" class="svg-cartouche-meta">Map Key</text>
+                        <line x1="326" y1="77" x2="360" y2="77" stroke="#c2410c" stroke-width="3.2"></line>
+                        <text x="368" y="81" class="svg-cartouche-meta">Elapsed Track</text>
+                        <line x1="326" y1="98" x2="360" y2="98" stroke="#2c241b" stroke-width="2.2" stroke-dasharray="6 4"></line>
+                        <text x="368" y="102" class="svg-cartouche-meta">Flight Path</text>
+                        <line x1="326" y1="119" x2="360" y2="119" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 4"></line>
+                        <text x="368" y="123" class="svg-cartouche-meta">Sightline &amp; ISM</text>
+                    </g>
+                </svg>
+
+                <div id="node-layer" aria-label="Trajectory milestones"></div>
+            </div>
+        </div>
+
+        <div id="zoom-controls" aria-label="Map zoom controls">
+            <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Zoom out">-</button>
+            <button type="button" class="zoom-btn zoom-btn-text" id="btn-zoom-fit" aria-label="Fit map">FIT</button>
+        </div>
+
+        <div id="window-layer" aria-live="polite"></div>
+    </main>
+
+    <footer id="timeline-dock" aria-label="Mission timeline scrubber">
+        <span class="dock-tape dock-tape-left" aria-hidden="true"></span>
+        <span class="dock-tape dock-tape-right" aria-hidden="true"></span>
+        <div class="dock-header">
+            <span class="dock-label">Mission Flight Timeline</span>
+            <span id="scrubber-readout" class="dock-readout">Sept 5, 1977 · 1.00 AU · 00h 00m light-time</span>
+        </div>
+        <div class="dock-slider-wrap">
+            <input type="range" id="timeline-range" min="0" max="1000" value="0" step="1" aria-label="Voyager 1 trajectory position">
+        </div>
+        <div id="timeline-stops" class="dock-stops"></div>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
